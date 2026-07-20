@@ -44,9 +44,11 @@ export default defineConfig(async () => {
     process.env.NITRO_PRESET === "vercel" ||
     process.env.VERCEL === "1";
 
-  const plugins = [vinext(), nitro(), sites()];
+  const plugins = [vinext(), sites()];
 
-  if (!isVercelBuild) {
+  if (isVercelBuild) {
+    plugins.splice(1, 0, nitro());
+  } else {
     const { cloudflare } = await import("@cloudflare/vite-plugin");
 
     plugins.push(
