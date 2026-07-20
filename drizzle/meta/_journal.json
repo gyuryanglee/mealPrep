@@ -15,6 +15,13 @@
       "when": 1784560545352,
       "tag": "0001_sleepy_blur",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1784566647495,
+      "tag": "0002_flowery_red_wolf",
+      "breakpoints": true
     }
   ]
 }

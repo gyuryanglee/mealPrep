@@ -1,6 +1,4 @@
 import vinext from "vinext";
-import { nitro } from "nitro/vite";
-import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
@@ -40,44 +38,18 @@ export default defineConfig(async () => {
   process.env.WRANGLER_LOG_PATH ??= ".wrangler/logs";
   process.env.MINIFLARE_REGISTRY_PATH ??= ".wrangler/registry";
 
-  const isVercelBuild =
-    process.env.NITRO_PRESET === "vercel" ||
-    process.env.VERCEL === "1";
-
-  const plugins = [
-    vinext(),
-    nitro(),
-    sites(),
-  ];
-
-  if (!isVercelBuild) {
-    const { cloudflare } = await import("@cloudflare/vite-plugin");
-
-    plugins.push(
-      cloudflare({
-        viteEnvironment: {
-          name: "rsc",
-          childEnvironments: ["ssr"],
-        },
-        config: localBindingConfig,
-      }),
-    );
-  }
-
+  const { cloudflare } = await import("@cloudflare/vite-plugin");
   return {
-    resolve: isVercelBuild
-      ? {
-          alias: {
-            "cloudflare:workers": resolve(
-              process.cwd(),
-              "build/vercel-cloudflare-workers-shim.ts",
-            ),
-          },
-        }
-      : undefined,
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,
-    plugins,
+    plugins: [
+      vinext(),
+      sites(),
+      cloudflare({
+        viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
+        config: localBindingConfig,
+      }),
+    ],
   };
 });
